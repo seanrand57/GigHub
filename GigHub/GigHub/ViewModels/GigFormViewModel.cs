@@ -2,12 +2,18 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 
 namespace GigHub.ViewModels
 {
     public class GigFormViewModel
     {
+        public int Id { get; set; }
+
+        public string Heading { get; set; }
+
         [Required]
+        [StringLength(255)]
         public string Venue { get; set; }
 
         [Required]
@@ -25,7 +31,10 @@ namespace GigHub.ViewModels
 
         public DateTime GetDateTime()
         {
-            return DateTime.Parse(string.Format("{0} {1}", Date, Time));
+            return DateTime.ParseExact(
+                string.Format("{0} {1}", Date, Time),
+                "d MMM yyyy HH:mm",
+                CultureInfo.InvariantCulture);
         }
     }
 }

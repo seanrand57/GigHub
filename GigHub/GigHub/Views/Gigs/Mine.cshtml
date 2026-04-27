@@ -1,0 +1,54 @@
+@model IEnumerable<GigHub.Models.Gig>
+@{
+    ViewBag.Title = "My Gigs";
+}
+
+<h2>My Gigs</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@Html.ActionLink("Add a Gig", "Create", "Gigs", null, new { @class = "btn btn-primary" })
+
+<table class="table table-bordered table-hover" style="margin-top:20px">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Venue</th>
+            <th>Genre</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="5">You have no gigs. <a href="@Url.Action("Create", "Gigs")">Add one!</a></td>
+            </tr>
+        }
+        else
+        {
+            foreach (var gig in Model)
+            {
+                <tr>
+                    <td>@gig.DateTime.ToString("d MMM yyyy")</td>
+                    <td>@gig.DateTime.ToString("HH:mm")</td>
+                    <td>@gig.Venue</td>
+                    <td>@(gig.Genre?.Name ?? "—")</td>
+                    <td>
+                        @Html.ActionLink("Edit", "Edit", "Gigs", new { id = gig.Id }, new { @class = "btn btn-sm btn-default" })
+                        @using (Html.BeginForm("Delete", "Gigs", new { id = gig.Id }, FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this gig?')">Delete</button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

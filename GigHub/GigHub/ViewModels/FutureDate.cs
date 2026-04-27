@@ -10,9 +10,9 @@ namespace GigHub.ViewModels
         {
             DateTime dateTime;
             var isValid = DateTime.TryParseExact(Convert.ToString(value),
-                "d MMM yyyy", CultureInfo.CurrentCulture,
+                "d MMM yyyy", CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out dateTime);
-            return (isValid && dateTime > DateTime.Now);
+            return (isValid && dateTime.Date > DateTime.Now.Date);
         }
     }
 }
