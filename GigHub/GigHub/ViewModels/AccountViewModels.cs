@@ -8,6 +8,11 @@ namespace GigHub.ViewModels
         [Required]
         [Display(Name = "Email")]
         public string Email { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "Name")]
+        public string Name { get; set; }
     }
 
     public class ExternalLoginListViewModel

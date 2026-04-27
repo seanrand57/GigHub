@@ -1,0 +1,45 @@
+@model GigHub.ViewModels.GigFormViewModel
+@{
+    ViewBag.Title = Model.Heading;
+    var action = Model.Id == 0 ? "Create" : "Edit";
+}
+
+<h2>@Model.Heading</h2>
+
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+@using (Html.BeginForm(action, "Gigs"))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+
+    <p class="alert alert-info" role="alert">All fields are <strong>required</strong>.</p>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Venue)
+        @Html.TextBoxFor(m => m.Venue, new { @class = "form-control", autofocus = "autofocus" })
+        @Html.ValidationMessageFor(m => m.Venue)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Date)
+        @Html.TextBoxFor(m => m.Date, new { @class = "form-control", placeholder = "eg 26 Jun 2017" })
+        @Html.ValidationMessageFor(m => m.Date)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Time)
+        @Html.TextBoxFor(m => m.Time, new { @class = "form-control", placeholder = "eg 20:00" })
+        @Html.ValidationMessageFor(m => m.Time)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Genre)
+        @Html.DropDownListFor(m => m.Genre, new SelectList(Model.Genres, "ID", "Name"), "Select a genre...", new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Genre)
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg">Save</button>
+    @Html.ActionLink("Cancel", "Mine", "Gigs", null, new { @class = "btn btn-default btn-lg" })
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

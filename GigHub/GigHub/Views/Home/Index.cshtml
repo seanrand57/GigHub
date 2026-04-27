@@ -1,28 +1,45 @@
-﻿@model IEnumerable<GigHub.Models.Gig>
+@model IEnumerable<GigHub.Models.Gig>
 @{
-    ViewBag.Title = "Home Page";
+    ViewBag.Title = "Upcoming Gigs";
 }
-<ul class="gigs">
-    @foreach (var gig in Model)
-    {
-        <li>
-            <div class="date">
-                <div class="month">
-                    @gig.DateTime.ToString("MMM")
-                </div>
-                <div class="day">
-                    @gig.DateTime.ToString("dd")
-                </div>
-            </div>
-            <div class="details">
-                <div class="artist">
-                    @gig.Artist.Name
-                </div>
-                <div class="genre">
-                    @gig.Genre.Name
-                </div>
-            </div>
-        </li>
-    }
-</ul>
 
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<h2>Upcoming Gigs</h2>
+
+@if (!Model.Any())
+{
+    <p>No upcoming gigs. <a href="@Url.Action("Create", "Gigs")">Add one!</a></p>
+}
+else
+{
+    <ul class="gigs">
+        @foreach (var gig in Model)
+        {
+            <li>
+                <div class="date">
+                    <div class="month">
+                        @gig.DateTime.ToString("MMM")
+                    </div>
+                    <div class="day">
+                        @gig.DateTime.ToString("dd")
+                    </div>
+                </div>
+                <div class="details">
+                    <div class="artist">
+                        @(gig.Artist?.Name ?? "Unknown Artist")
+                    </div>
+                    <div class="genre">
+                        @(gig.Genre?.Name ?? "Unknown Genre")
+                    </div>
+                    <div class="venue">
+                        @gig.Venue &mdash; @gig.DateTime.ToString("HH:mm")
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}
