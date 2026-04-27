@@ -1,6 +1,7 @@
 using GigHub.Models;
 using GigHub.ViewModels;
 using Microsoft.AspNet.Identity;
+using System;
 using System.Globalization;
 using System.Linq;
 using System.Net;
@@ -16,6 +17,19 @@ namespace GigHub.Controllers
         public GigsController()
         {
             _context = new ApplicationDbContext();
+        }
+
+        [AllowAnonymous]
+        public ActionResult Presales()
+        {
+            var gigs = _context.Gigs
+                .Include("Artist")
+                .Include("Genre")
+                .Where(g => g.HasPresale && g.DateTime >= DateTime.Now)
+                .OrderBy(g => g.PresaleStart)
+                .AsNoTracking()
+                .ToList();
+            return View(gigs);
         }
 
         public ActionResult Mine()
@@ -42,6 +56,8 @@ namespace GigHub.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(GigFormViewModel viewModel)
         {
+            ValidatePresaleFields(viewModel);
+
             if (!ModelState.IsValid)
             {
                 viewModel.Heading = "Add a Gig";
@@ -56,6 +72,8 @@ namespace GigHub.Controllers
                 GenreId = viewModel.Genre,
                 Venue = viewModel.Venue
             };
+
+            ApplyPresale(viewModel, gig);
 
             _context.Gigs.Add(gig);
             _context.SaveChanges();
@@ -80,7 +98,11 @@ namespace GigHub.Controllers
                 Venue = gig.Venue,
                 Date = gig.DateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture),
                 Time = gig.DateTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                Genre = gig.GenreId
+                Genre = gig.GenreId,
+                HasPresale = gig.HasPresale,
+                PresalePrice = gig.PresalePrice,
+                PresaleStart = gig.PresaleStart?.ToString("d MMM yyyy", CultureInfo.InvariantCulture),
+                PresaleEnd = gig.PresaleEnd?.ToString("d MMM yyyy", CultureInfo.InvariantCulture)
             };
 
             return View("GigForm", viewModel);
@@ -90,6 +112,8 @@ namespace GigHub.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(GigFormViewModel viewModel)
         {
+            ValidatePresaleFields(viewModel);
+
             if (!ModelState.IsValid)
             {
                 viewModel.Heading = "Edit a Gig";
@@ -106,6 +130,8 @@ namespace GigHub.Controllers
             gig.Venue = viewModel.Venue;
             gig.DateTime = viewModel.GetDateTime();
             gig.GenreId = viewModel.Genre;
+
+            ApplyPresale(viewModel, gig);
 
             _context.SaveChanges();
 
@@ -128,6 +154,63 @@ namespace GigHub.Controllers
 
             TempData["Message"] = "Your gig has been deleted.";
             return RedirectToAction("Mine");
+        }
+
+        private void ValidatePresaleFields(GigFormViewModel viewModel)
+        {
+            if (!viewModel.HasPresale)
+                return;
+
+            if (!viewModel.PresalePrice.HasValue || viewModel.PresalePrice <= 0)
+                ModelState.AddModelError("PresalePrice", "Presale price is required.");
+
+            DateTime start, end;
+            bool startOk = !string.IsNullOrWhiteSpace(viewModel.PresaleStart) &&
+                DateTime.TryParseExact(viewModel.PresaleStart, "d MMM yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out start);
+            bool endOk = !string.IsNullOrWhiteSpace(viewModel.PresaleEnd) &&
+                DateTime.TryParseExact(viewModel.PresaleEnd, "d MMM yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out end);
+
+            if (!startOk)
+                ModelState.AddModelError("PresaleStart", "Presale start date is required (eg 26 Jun 2017).");
+            if (!endOk)
+                ModelState.AddModelError("PresaleEnd", "Presale end date is required (eg 26 Jun 2017).");
+
+            if (startOk && endOk)
+            {
+                if (start >= end)
+                    ModelState.AddModelError("PresaleEnd", "Presale must close after it opens.");
+
+                DateTime gigDateTime;
+                if (DateTime.TryParseExact(
+                    string.Format("{0} {1}", viewModel.Date, viewModel.Time),
+                    "d MMM yyyy HH:mm", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out gigDateTime) && end.Date >= gigDateTime.Date)
+                {
+                    ModelState.AddModelError("PresaleEnd", "Presale must close before the gig date.");
+                }
+            }
+        }
+
+        private static void ApplyPresale(GigFormViewModel viewModel, Gig gig)
+        {
+            if (viewModel.HasPresale)
+            {
+                gig.HasPresale = true;
+                gig.PresalePrice = viewModel.PresalePrice;
+                gig.PresaleStart = DateTime.ParseExact(viewModel.PresaleStart,
+                    "d MMM yyyy", CultureInfo.InvariantCulture);
+                gig.PresaleEnd = DateTime.ParseExact(viewModel.PresaleEnd,
+                    "d MMM yyyy", CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                gig.HasPresale = false;
+                gig.PresalePrice = null;
+                gig.PresaleStart = null;
+                gig.PresaleEnd = null;
+            }
         }
 
         protected override void Dispose(bool disposing)

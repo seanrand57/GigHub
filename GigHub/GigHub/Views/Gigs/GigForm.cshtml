@@ -36,10 +36,52 @@
         @Html.ValidationMessageFor(m => m.Genre)
     </div>
 
+    <hr />
+    <h4>Presale Tickets</h4>
+
+    <div class="form-group">
+        <div class="checkbox">
+            <label>
+                @Html.CheckBoxFor(m => m.HasPresale, new { id = "HasPresale" })
+                Enable presale tickets for this gig
+            </label>
+        </div>
+    </div>
+
+    <div id="presale-fields" style="display:none; padding:15px; background:#f9f9f9; border-left:4px solid #5cb85c; margin-bottom:15px;">
+        <div class="form-group">
+            @Html.LabelFor(m => m.PresalePrice)
+            <div class="input-group">
+                <span class="input-group-addon">&pound;</span>
+                @Html.TextBoxFor(m => m.PresalePrice, new { @class = "form-control", placeholder = "eg 12.50" })
+            </div>
+            @Html.ValidationMessageFor(m => m.PresalePrice)
+        </div>
+        <div class="form-group">
+            @Html.LabelFor(m => m.PresaleStart)
+            @Html.TextBoxFor(m => m.PresaleStart, new { @class = "form-control", placeholder = "eg 1 Jun 2017" })
+            @Html.ValidationMessageFor(m => m.PresaleStart)
+        </div>
+        <div class="form-group">
+            @Html.LabelFor(m => m.PresaleEnd)
+            @Html.TextBoxFor(m => m.PresaleEnd, new { @class = "form-control", placeholder = "eg 25 Jun 2017" })
+            @Html.ValidationMessageFor(m => m.PresaleEnd)
+        </div>
+    </div>
+
     <button type="submit" class="btn btn-primary btn-lg">Save</button>
     @Html.ActionLink("Cancel", "Mine", "Gigs", null, new { @class = "btn btn-default btn-lg" })
 }
 
 @section scripts {
     @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        (function () {
+            var checkbox = document.getElementById('HasPresale');
+            var fields = document.getElementById('presale-fields');
+            function toggle() { fields.style.display = checkbox.checked ? 'block' : 'none'; }
+            checkbox.addEventListener('change', toggle);
+            toggle();
+        })();
+    </script>
 }
