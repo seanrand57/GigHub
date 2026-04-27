@@ -31,6 +31,14 @@ else
                 <div class="details">
                     <div class="artist">
                         @(gig.Artist?.Name ?? "Unknown Artist")
+                        @if (gig.IsPresaleActive)
+                        {
+                            <span class="label label-success" style="margin-left:6px">PRESALE LIVE</span>
+                        }
+                        else if (gig.IsPresaleUpcoming)
+                        {
+                            <span class="label label-info" style="margin-left:6px">PRESALE SOON</span>
+                        }
                     </div>
                     <div class="genre">
                         @(gig.Genre?.Name ?? "Unknown Genre")

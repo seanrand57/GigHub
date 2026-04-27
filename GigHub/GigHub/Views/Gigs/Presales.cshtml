@@ -1,0 +1,101 @@
+@model IEnumerable<GigHub.Models.Gig>
+@{
+    ViewBag.Title = "Presale Tickets";
+    var active = Model.Where(g => g.IsPresaleActive).ToList();
+    var upcoming = Model.Where(g => g.IsPresaleUpcoming).ToList();
+    var endedOrGigDate = Model.Where(g => !g.IsPresaleActive && !g.IsPresaleUpcoming).ToList();
+}
+
+<h2>Presale Tickets</h2>
+<p class="text-muted">Get tickets before they go on general sale.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No presales available right now. Check back soon!</div>
+}
+
+@if (active.Any())
+{
+    <h3><span class="label label-success">On Sale Now</span></h3>
+    <table class="table table-bordered table-hover" style="margin-top:10px">
+        <thead>
+            <tr>
+                <th>Artist</th>
+                <th>Venue</th>
+                <th>Gig Date</th>
+                <th>Genre</th>
+                <th>Presale Price</th>
+                <th>Sale Closes</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var gig in active)
+            {
+                <tr>
+                    <td><strong>@(gig.Artist?.Name ?? "—")</strong></td>
+                    <td>@gig.Venue</td>
+                    <td>@gig.DateTime.ToString("d MMM yyyy, HH:mm")</td>
+                    <td>@(gig.Genre?.Name ?? "—")</td>
+                    <td><span class="text-success"><strong>&pound;@gig.PresalePrice?.ToString("0.00")</strong></span></td>
+                    <td>@gig.PresaleEnd?.ToString("d MMM yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (upcoming.Any())
+{
+    <h3 style="margin-top:30px"><span class="label label-info">Coming Soon</span></h3>
+    <table class="table table-bordered table-hover" style="margin-top:10px">
+        <thead>
+            <tr>
+                <th>Artist</th>
+                <th>Venue</th>
+                <th>Gig Date</th>
+                <th>Genre</th>
+                <th>Presale Price</th>
+                <th>Sale Opens</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var gig in upcoming)
+            {
+                <tr>
+                    <td><strong>@(gig.Artist?.Name ?? "—")</strong></td>
+                    <td>@gig.Venue</td>
+                    <td>@gig.DateTime.ToString("d MMM yyyy, HH:mm")</td>
+                    <td>@(gig.Genre?.Name ?? "—")</td>
+                    <td>&pound;@gig.PresalePrice?.ToString("0.00")</td>
+                    <td>@gig.PresaleStart?.ToString("d MMM yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (endedOrGigDate.Any())
+{
+    <h3 style="margin-top:30px"><span class="label label-default">Presale Ended</span></h3>
+    <table class="table table-bordered" style="margin-top:10px">
+        <thead>
+            <tr>
+                <th>Artist</th>
+                <th>Venue</th>
+                <th>Gig Date</th>
+                <th>Genre</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var gig in endedOrGigDate)
+            {
+                <tr class="text-muted">
+                    <td>@(gig.Artist?.Name ?? "—")</td>
+                    <td>@gig.Venue</td>
+                    <td>@gig.DateTime.ToString("d MMM yyyy, HH:mm")</td>
+                    <td>@(gig.Genre?.Name ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
